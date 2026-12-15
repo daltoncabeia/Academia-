@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homenagem aos Funcionários da Assembleia Nacional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bord:#5E0A12;--bord-d:#2B0307;--red:#A3121E;--gold:#D9AE55;--gold-l:#F3D99A;--cream:#FBF3E0;--ease:cubic-bezier(.2,.8,.2,1);--io:cubic-bezier(.77,0,.18,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d0103;overflow:hidden;font-family:Inter,sans-serif;color:#fff}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;transform-origin:center;
+  background:radial-gradient(ellipse at 30% 20%,#7d0f1a,var(--bord) 45%,var(--bord-d) 100%)}
+
+/* ---------- scenes ---------- */
+.scene{position:absolute;inset:0;visibility:hidden;z-index:1}
+.scene.active{visibility:visible;z-index:5}
+.scene.prev{z-index:4}
+/* ---------- zoom transitions ---------- */
+.scene.active{animation:sIn 1.1s ease both}
+@keyframes sIn{from{opacity:0}to{opacity:1}}
+.scene.prev{animation:none}
+.scene.prev .exit{animation:exZ 1.2s cubic-bezier(.55,0,.6,1) both}
+@keyframes exZ{to{transform:scale(1.14);filter:blur(6px)}}
+
+/* blurred photo backdrop tinted with the AN burgundy */
+.bg{position:absolute;inset:0;overflow:hidden;background:var(--bord-d)}
+.bg img{position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;filter:blur(34px) saturate(1.15) brightness(.55)}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(94,10,18,.25),rgba(43,3,7,.82) 85%),linear-gradient(180deg,rgba(94,10,18,.35),rgba(43,3,7,.55))}
+.scene.active.zin .bg img{animation:bgOut var(--d,6s) linear both}
+.scene.active.zout .bg img{animation:bgIn var(--d,6s) linear both}
+@keyframes bgOut{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes bgIn{from{transform:scale(1)}to{transform:scale(1.12)}}
+
+/* slow camera: zoom in or out over the whole scene, cards never cropped */
+.exit,.zoom{position:absolute;inset:0}
+.scene.active.zin .zoom{animation:zIn var(--d,6s) cubic-bezier(.25,.1,.3,1) both}
+.scene.active.zout .zoom{animation:zOut var(--d,6s) cubic-bezier(.25,.1,.3,1) both}
+@keyframes zIn{from{transform:scale(.97)}to{transform:scale(1.045)}}
+@keyframes zOut{from{transform:scale(1.06)}to{transform:scale(.985)}}
+
+/* photo cards: whole photo, true aspect ratio */
+.card{position:absolute;border:3px solid var(--gold);border-radius:4px;background:var(--bord-d);
+  box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(243,217,154,.25)}
+.card img{display:block;width:100%;height:100%;object-fit:cover}
+.card{opacity:0;transform:scale(.86);filter:blur(10px)}
+.scene.active .card{animation:cIn 1.3s cubic-bezier(.16,.84,.3,1) both;animation-delay:calc(.15s + var(--i,0)*.2s)}
+@keyframes cIn{to{opacity:1;transform:none;filter:none}}
+.scene.prev .card{opacity:1;transform:none;filter:none}
+
+/* names under cards */
+.nm{position:absolute;left:0;right:0;top:calc(100% + 28px);text-align:center;opacity:0;transform:translateY(24px)}
+.nm::before{content:"";display:block;width:60px;height:3px;background:var(--gold);margin:0 auto 14px}
+.nm small{display:block;font:600 16px Inter;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-l);margin-bottom:8px}
+.nm b{font:700 40px/1.1 Cinzel,serif}
+.scene.active .nm{animation:tIn .9s var(--ease) both;animation-delay:calc(var(--i,0)*.2s + 1.2s)}
+.scene.prev .nm{opacity:1;transform:none}
+.brand.active{animation:sIn 1.2s ease both}
+
+/* ---------- caption ---------- */
+.cap{position:absolute;left:110px;bottom:100px;z-index:20;display:flex;align-items:stretch;gap:26px;padding:30px 46px 30px 30px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(94,10,18,.72),rgba(43,3,7,.55));border:1px solid rgba(243,217,154,.45);
+  backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.cap .bar{width:5px;border-radius:4px;background:linear-gradient(180deg,var(--gold-l),var(--gold));transform:scaleY(0);transform-origin:top}
+.cap small{display:block;font:600 18px Inter;letter-spacing:.38em;text-transform:uppercase;color:var(--gold-l);margin-bottom:10px}
+.cap b{display:block;font:700 50px/1.1 Cinzel,serif;letter-spacing:.02em}
+.cap .t{overflow:hidden}
+.cap .t>*{transform:translateY(120%);opacity:0}
+.cap{opacity:0;transform:translateX(-40px)}
+.scene.active .cap{animation:capIn .9s var(--ease) both .9s}
+@keyframes capIn{to{opacity:1;transform:none}}
+.scene.active .cap .bar{animation:barIn .8s var(--ease) both 1.1s}
+@keyframes barIn{to{transform:scaleY(1)}}
+.scene.active .cap .t>*{animation:tIn .8s var(--ease) both;animation-delay:calc(1.15s + var(--j,0)*.15s)}
+@keyframes tIn{to{transform:none;opacity:1}}
+.cap.right{left:auto;right:110px}
+
+/* ---------- intro / outro ---------- */
+.brand{background:radial-gradient(circle at 50% 42%,#8e1320 0%,var(--bord) 40%,var(--bord-d) 85%)}
+.brand .rays{position:absolute;left:50%;top:42%;width:2400px;height:2400px;margin:-1200px 0 0 -1200px;opacity:.16;
+  background:repeating-conic-gradient(from 0deg,rgba(243,217,154,.6) 0 2deg,transparent 2deg 12deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 60%);mask:radial-gradient(circle,#000 10%,transparent 60%)}
+.scene.active .rays{animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.halo{position:absolute;left:50%;top:41%;width:700px;height:700px;margin:-350px 0 0 -350px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,246,225,.95) 0%,rgba(255,240,210,.75) 38%,rgba(243,217,154,.18) 60%,transparent 70%);transform:scale(0)}
+.scene.active .halo{animation:halo 1.6s var(--ease) both .2s}
+@keyframes halo{to{transform:scale(1)}}
+.ring{position:absolute;left:50%;top:41%;border-radius:50%;border:2px solid rgba(243,217,154,.7);transform:translate(-50%,-50%) scale(.3);opacity:0}
+.ring.r1{width:820px;height:820px}.ring.r2{width:980px;height:980px;border-style:dashed;border-color:rgba(243,217,154,.4)}
+.scene.active .ring{animation:ring 1.8s var(--ease) both .5s}
+.scene.active .ring.r2{animation:ring 1.8s var(--ease) both .7s, spin2 30s linear infinite 2.5s}
+@keyframes ring{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes spin2{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.logoBig{position:absolute;left:50%;top:41%;width:620px;transform:translate(-50%,-50%) scale(.6);opacity:0;filter:blur(20px)}
+.scene.active .logoBig{animation:logoIn 1.6s var(--ease) both .6s}
+@keyframes logoIn{to{opacity:1;transform:translate(-50%,-50%) scale(1);filter:none}}
+.shine{position:absolute;left:50%;top:41%;width:620px;height:440px;transform:translate(-50%,-50%);overflow:hidden;
+  -webkit-mask:url(img/logo.png) center/contain no-repeat;mask:url(img/logo.png) center/contain no-repeat}
+.shine::after{content:"";position:absolute;top:0;bottom:0;width:180px;left:-200px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg)}
+.scene.active .shine::after{animation:shine 1.4s ease-in-out both 2s}
+@keyframes shine{to{left:820px}}
+.btitle{position:absolute;left:0;right:0;top:770px;text-align:center}
+.btitle small{display:block;font:600 22px Inter;letter-spacing:.5em;text-transform:uppercase;color:var(--gold-l)}
+.btitle b{display:block;font:700 66px/1.1 Cinzel,serif;margin-top:14px;letter-spacing:.03em}
+.btitle .ln{display:block;width:0;height:2px;margin:22px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.btitle>*{opacity:0;transform:translateY(30px)}
+.scene.active .btitle>*{animation:tIn 1s var(--ease) both;animation-delay:calc(1.6s + var(--j,0)*.25s)}
+.scene.active .btitle .ln{animation:ln 1.4s var(--ease) both 2.2s}
+@keyframes ln{from{opacity:1;transform:none;width:0}to{opacity:1;transform:none;width:620px}}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--gold-l);box-shadow:0 0 12px var(--gold-l);opacity:0}
+.scene.active .spark{animation:spark 6s linear infinite;animation-delay:var(--d)}
+@keyframes spark{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-420px)}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- INTRO -->
+<section class="scene brand" data-dur="7" data-in="fade" data-nobug>
+  <div class="rays"></div>
+  <div class="ring r2"></div><div class="ring r1"></div>
+  <div class="halo"></div>
+  <img class="logoBig" src="img/logo.png" alt="Assembleia Nacional">
+  <div class="shine"></div>
+  <div class="btitle"><small style="--j:0">Cerimónia de</small><b style="--j:1">Homenagem aos Funcionários</b><span class="ln"></span></div>
+</section>
+
+<!-- 1: 43 -->
+<section class="scene photo zin" data-dur="4.5">
+  <div class="bg"><img src="img/43.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 540px"><div class="zoom" style="transform-origin:960px 540px">
+    <div class="card" style="--i:0;left:255px;top:70px;width:1411px;height:940px"><img src="img/43.jpg" alt=""></div>
+  </div></div>
+</section>
+
+<!-- 2: 41 -->
+<section class="scene photo zout" data-dur="5">
+  <div class="bg"><img src="img/41.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 445px"><div class="zoom" style="transform-origin:960px 445px">
+    <div class="card" style="--i:0;left:367px;top:50px;width:1186px;height:790px"><img src="img/41.jpg" alt=""></div>
+  </div></div>
+  <div class="cap"><span class="bar"></span><div class="t"><small style="--j:0">14 de Dezembro</small><b style="--j:1">34.º Aniversário da Assembleia Nacional</b></div></div>
+</section>
+
+<!-- 3: 45 -->
+<section class="scene photo zin" data-dur="5">
+  <div class="bg"><img src="img/45.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 540px"><div class="zoom" style="transform-origin:960px 540px">
+    <div class="card" style="--i:0;left:255px;top:70px;width:1411px;height:940px"><img src="img/45.jpg" alt=""></div>
+  </div></div>
+</section>
+
+<!-- 4: 21 05 -->
+<section class="scene photo zout" data-dur="5">
+  <div class="bg"><img src="img/21.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 445px"><div class="zoom" style="transform-origin:960px 445px">
+    <div class="card" style="--i:0;left:90px;top:126px;width:852px;height:568px"><img src="img/21.jpg" alt=""></div>
+    <div class="card" style="--i:1;left:978px;top:196px;width:852px;height:568px"><img src="img/05.jpg" alt=""></div>
+  </div></div>
+  <div class="cap"><span class="bar"></span><div class="t"><small style="--j:0">Homenagem</small><b style="--j:1">34 funcionários distinguidos</b></div></div>
+</section>
+
+<!-- 5: 09 32 11 -->
+<section class="scene photo zin" data-dur="5.5">
+  <div class="bg"><img src="img/09.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 445px"><div class="zoom" style="transform-origin:960px 445px">
+    <div class="card" style="--i:0;left:95px;top:50px;width:1153px;height:790px"><img src="img/09.jpg" alt=""></div>
+    <div class="card" style="--i:1;left:1285px;top:50px;width:540px;height:376px"><img src="img/32.jpg" alt=""></div>
+    <div class="card" style="--i:2;left:1285px;top:462px;width:540px;height:378px"><img src="img/11.jpg" alt=""></div>
+  </div></div>
+  <div class="cap"><span class="bar"></span><div class="t"><small style="--j:0">Dez distinções</small><b style="--j:1">Diplomas de Mérito</b></div></div>
+</section>
+
+<!-- 6: 28 37 -->
+<section class="scene photo zout" data-dur="4.5">
+  <div class="bg"><img src="img/28.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 540px"><div class="zoom" style="transform-origin:960px 540px">
+    <div class="card" style="--i:0;left:90px;top:212px;width:852px;height:586px"><img src="img/28.jpg" alt=""></div>
+    <div class="card" style="--i:1;left:978px;top:282px;width:852px;height:564px"><img src="img/37.jpg" alt=""></div>
+  </div></div>
+</section>
+
+<!-- 7: 34 14 -->
+<section class="scene photo zin" data-dur="4.5">
+  <div class="bg"><img src="img/34.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 540px"><div class="zoom" style="transform-origin:960px 540px">
+    <div class="card" style="--i:0;left:90px;top:202px;width:852px;height:607px"><img src="img/34.jpg" alt=""></div>
+    <div class="card" style="--i:1;left:978px;top:272px;width:852px;height:575px"><img src="img/14.jpg" alt=""></div>
+  </div></div>
+</section>
+
+<!-- 8: 06 13 15 -->
+<section class="scene photo zout" data-dur="5.5">
+  <div class="bg"><img src="img/06.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 445px"><div class="zoom" style="transform-origin:960px 445px">
+    <div class="card" style="--i:0;left:681px;top:50px;width:1140px;height:790px"><img src="img/06.jpg" alt=""></div>
+    <div class="card" style="--i:1;left:99px;top:50px;width:546px;height:385px"><img src="img/13.jpg" alt=""></div>
+    <div class="card" style="--i:2;left:99px;top:471px;width:546px;height:369px"><img src="img/15.jpg" alt=""></div>
+  </div></div>
+  <div class="cap"><span class="bar"></span><div class="t"><small style="--j:0">Vinte e quatro</small><b style="--j:1">Menções Honrosas</b></div></div>
+</section>
+
+<!-- 9: 17 18 19 -->
+<section class="scene photo zin" data-dur="4.5">
+  <div class="bg"><img src="img/17.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 540px"><div class="zoom" style="transform-origin:960px 540px">
+    <div class="card" style="--i:0;left:90px;top:149px;width:1176px;height:783px"><img src="img/17.jpg" alt=""></div>
+    <div class="card" style="--i:1;left:1302px;top:149px;width:528px;height:372px"><img src="img/18.jpg" alt=""></div>
+    <div class="card" style="--i:2;left:1302px;top:557px;width:528px;height:375px"><img src="img/19.jpg" alt=""></div>
+  </div></div>
+</section>
+
+<!-- 10: 23 24 -->
+<section class="scene photo zout" data-dur="4.5">
+  <div class="bg"><img src="img/23.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 540px"><div class="zoom" style="transform-origin:960px 540px">
+    <div class="card" style="--i:0;left:90px;top:210px;width:852px;height:575px"><img src="img/23.jpg" alt=""></div>
+    <div class="card" style="--i:1;left:978px;top:280px;width:852px;height:589px"><img src="img/24.jpg" alt=""></div>
+  </div></div>
+</section>
+
+<!-- 11: 25 27 38 -->
+<section class="scene photo zin" data-dur="4.5">
+  <div class="bg"><img src="img/25.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 540px"><div class="zoom" style="transform-origin:960px 540px">
+    <div class="card" style="--i:0;left:672px;top:140px;width:1158px;height:799px"><img src="img/25.jpg" alt=""></div>
+    <div class="card" style="--i:1;left:90px;top:140px;width:546px;height:384px"><img src="img/27.jpg" alt=""></div>
+    <div class="card" style="--i:2;left:90px;top:561px;width:546px;height:379px"><img src="img/38.jpg" alt=""></div>
+  </div></div>
+</section>
+
+<!-- 12: 39 40 -->
+<section class="scene photo zout" data-dur="4.5">
+  <div class="bg"><img src="img/39.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 540px"><div class="zoom" style="transform-origin:960px 540px">
+    <div class="card" style="--i:0;left:90px;top:211px;width:852px;height:571px"><img src="img/39.jpg" alt=""></div>
+    <div class="card" style="--i:1;left:978px;top:281px;width:852px;height:589px"><img src="img/40.jpg" alt=""></div>
+  </div></div>
+</section>
+
+<!-- 13: 10 33 35 -->
+<section class="scene photo zin" data-dur="7.5">
+  <div class="bg"><img src="img/10.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 460px"><div class="zoom" style="transform-origin:960px 460px">
+    <div class="card" style="--i:0;left:90px;top:266px;width:556px;height:388px"><img src="img/10.jpg" alt=""><div class="nm"><small>Antigo Secretário-Geral</small><b>Diogo de Jesus</b></div></div>
+    <div class="card" style="--i:1;left:682px;top:268px;width:556px;height:384px"><img src="img/33.jpg" alt=""><div class="nm"><small>Antigo Secretário-Geral</small><b>Pedro de Neri</b></div></div>
+    <div class="card" style="--i:2;left:1274px;top:267px;width:556px;height:385px"><img src="img/35.jpg" alt=""><div class="nm"><small>A título póstumo</small><b>Eduardo Beny</b></div></div>
+  </div></div>
+</section>
+
+<!-- 14: 16 20 31 -->
+<section class="scene photo zout" data-dur="4.5">
+  <div class="bg"><img src="img/16.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 540px"><div class="zoom" style="transform-origin:960px 540px">
+    <div class="card" style="--i:0;left:90px;top:135px;width:1137px;height:809px"><img src="img/16.jpg" alt=""></div>
+    <div class="card" style="--i:1;left:1263px;top:135px;width:567px;height:389px"><img src="img/20.jpg" alt=""></div>
+    <div class="card" style="--i:2;left:1263px;top:561px;width:567px;height:384px"><img src="img/31.jpg" alt=""></div>
+  </div></div>
+</section>
+
+<!-- 15: 12 26 29 -->
+<section class="scene photo zin" data-dur="5">
+  <div class="bg"><img src="img/12.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 445px"><div class="zoom" style="transform-origin:960px 445px">
+    <div class="card" style="--i:0;left:656px;top:52px;width:1174px;height:786px"><img src="img/12.jpg" alt=""></div>
+    <div class="card" style="--i:1;left:90px;top:52px;width:530px;height:360px"><img src="img/26.jpg" alt=""></div>
+    <div class="card" style="--i:2;left:90px;top:448px;width:530px;height:390px"><img src="img/29.jpg" alt=""></div>
+  </div></div>
+  <div class="cap"><span class="bar"></span><div class="t"><small style="--j:0">Reconhecimento Institucional</small><b style="--j:1">Homenagem aos antigos Secretários-Gerais</b></div></div>
+</section>
+
+<!-- 16: 01 30 08 07 -->
+<section class="scene photo zout" data-dur="4.5">
+  <div class="bg"><img src="img/01.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 540px"><div class="zoom" style="transform-origin:960px 540px">
+    <div class="card" style="--i:0;left:264px;top:70px;width:678px;height:452px"><img src="img/01.jpg" alt=""></div>
+    <div class="card" style="--i:1;left:978px;top:70px;width:678px;height:452px"><img src="img/30.jpg" alt=""></div>
+    <div class="card" style="--i:2;left:264px;top:558px;width:678px;height:452px"><img src="img/08.jpg" alt=""></div>
+    <div class="card" style="--i:3;left:978px;top:558px;width:678px;height:452px"><img src="img/07.jpg" alt=""></div>
+  </div></div>
+</section>
+
+<!-- 17: 22 -->
+<section class="scene photo zin" data-dur="7">
+  <div class="bg"><img src="img/22.jpg" alt=""></div>
+  <div class="exit" style="transform-origin:960px 445px"><div class="zoom" style="transform-origin:960px 445px">
+    <div class="card" style="--i:0;left:367px;top:50px;width:1186px;height:790px"><img src="img/22.jpg" alt=""></div>
+  </div></div>
+  <div class="cap"><span class="bar"></span><div class="t"><small style="--j:0">Fotografia de família</small><b style="--j:1">Uma só família parlamentar</b></div></div>
+</section>
+<!-- 18 OUTRO -->
+<section class="scene brand" data-dur="7" data-in="fade" data-nobug>
+  <div class="rays"></div>
+  <div class="ring r2"></div><div class="ring r1"></div>
+  <div class="halo"></div>
+  <img class="logoBig" src="img/logo.png" alt="Assembleia Nacional">
+  <div class="shine"></div>
+  <div class="btitle"><small style="--j:0">34 anos ao serviço da democracia</small><b style="--j:1">Obrigado pela dedicação</b><span class="ln"></span></div>
+</section>
+
+<div class="frame"></div>
+</div></div>
+
+<script>
+const stage=document.getElementById('stage');
+const scenes=[...document.querySelectorAll('.scene')];
+// gentle floating sparks on brand scenes
+document.querySelectorAll('.brand').forEach(s=>{for(let k=0;k<26;k++){const p=document.createElement('i');p.className='spark';
+  p.style.left=(8+((k*37)%84))+'%';p.style.top=(55+((k*53)%40))+'%';p.style.setProperty('--d',(-(k*0.23)%6)+'s');s.appendChild(p)}});
+let i=0,elapsed=0,t0=performance.now(),playing=true,DUR=+scenes[0].dataset.dur*1000;
+function fit(){stage.style.transform=`scale(${Math.min(innerWidth/1920,innerHeight/1080)})`}
+addEventListener('resize',fit);fit();
+let prevTimer;
+function go(n){
+  const old=scenes[i];
+  scenes.forEach(s=>{if(s!==old)s.classList.remove('prev','active')});
+  i=(n+scenes.length)%scenes.length;const s=scenes[i];
+  if(old!==s){old.classList.add('prev');clearTimeout(prevTimer);prevTimer=setTimeout(()=>old.classList.remove('prev','active'),2000)}
+  s.classList.remove('active');void s.offsetWidth;s.classList.add('active');
+  stage.classList.toggle('nobug',s.hasAttribute('data-nobug'));
+  DUR=+s.dataset.dur*1000;s.style.setProperty('--d',(+s.dataset.dur+1.3)+'s');elapsed=0;t0=performance.now();
+}
+function tick(now){if(playing){elapsed+=now-t0;if(elapsed>=DUR)go(i+1)}t0=now;requestAnimationFrame(tick)}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowLeft')go(i-1);else if(e.key===' '){playing=!playing}});
+go(0);requestAnimationFrame(tick);
+</script>
+</body>
+</html>

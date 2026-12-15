@@ -1,0 +1,41 @@
+/* ---------- zoom transitions ---------- */
+.scene.active{animation:sIn 1.1s ease both}
+@keyframes sIn{from{opacity:0}to{opacity:1}}
+.scene.prev{animation:none}
+.scene.prev .exit{animation:exZ 1.2s cubic-bezier(.55,0,.6,1) both}
+@keyframes exZ{to{transform:scale(1.14);filter:blur(6px)}}
+.scene.prev .bg img{animation:none}
+
+/* blurred photo backdrop tinted with the AN burgundy */
+.bg{position:absolute;inset:0;overflow:hidden;background:var(--bord-d)}
+.bg img{position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;filter:blur(34px) saturate(1.15) brightness(.55)}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(94,10,18,.25),rgba(43,3,7,.82) 85%),linear-gradient(180deg,rgba(94,10,18,.35),rgba(43,3,7,.55))}
+.scene.active.zin .bg img{animation:bgOut var(--d,6s) linear both}
+.scene.active.zout .bg img{animation:bgIn var(--d,6s) linear both}
+@keyframes bgOut{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes bgIn{from{transform:scale(1)}to{transform:scale(1.12)}}
+
+/* slow camera: zoom in or out over the whole scene, cards never cropped */
+.exit,.zoom{position:absolute;inset:0}
+.scene.active.zin .zoom{animation:zIn var(--d,6s) cubic-bezier(.25,.1,.3,1) both}
+.scene.active.zout .zoom{animation:zOut var(--d,6s) cubic-bezier(.25,.1,.3,1) both}
+@keyframes zIn{from{transform:scale(.97)}to{transform:scale(1.045)}}
+@keyframes zOut{from{transform:scale(1.06)}to{transform:scale(.985)}}
+
+/* photo cards: whole photo, true aspect ratio */
+.card{position:absolute;border:3px solid var(--gold);border-radius:4px;background:var(--bord-d);
+  box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(243,217,154,.25)}
+.card img{display:block;width:100%;height:100%;object-fit:cover}
+.card{opacity:0;transform:scale(.86);filter:blur(10px)}
+.scene.active .card{animation:cIn 1.3s cubic-bezier(.16,.84,.3,1) both;animation-delay:calc(.15s + var(--i,0)*.2s)}
+@keyframes cIn{to{opacity:1;transform:none;filter:none}}
+.scene.prev .card{opacity:1;transform:none;filter:none}
+
+/* names under cards */
+.nm{position:absolute;left:0;right:0;top:calc(100% + 28px);text-align:center;opacity:0;transform:translateY(24px)}
+.nm::before{content:"";display:block;width:60px;height:3px;background:var(--gold);margin:0 auto 14px}
+.nm small{display:block;font:600 16px Inter;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-l);margin-bottom:8px}
+.nm b{font:700 40px/1.1 Cinzel,serif}
+.scene.active .nm{animation:tIn .9s var(--ease) both;animation-delay:calc(var(--i,0)*.2s + 1.2s)}
+.scene.prev .nm{opacity:1;transform:none}
+.brand.active{animation:sIn 1.2s ease both}
